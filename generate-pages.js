@@ -1,21 +1,41 @@
 const fs = require('fs');
 const path = require('path');
 
-const projectDir = '/home/lmint/sfdcmint/letrasdeboca';
+const projectDir = __dirname;
 const indexPath = path.join(projectDir, 'index.html');
 const cancionesDir = path.join(projectDir, 'canciones');
 
-// Read index.html
-const indexHtml = fs.readFileSync(indexPath, 'utf-8');
-
-// Extract JSON from script tag
-const match = indexHtml.match(/<script id="song-data" type="application\/json">([\s\S]*?)<\/script>/);
-if (!match) {
-  console.error('No se encontró el script#song-data');
-  process.exit(1);
+// Read songs.json (if exists) or extract from index.html
+let songs;
+const songsJsonPath = path.join(projectDir, 'songs.json');
+if (fs.existsSync(songsJsonPath)) {
+  // If songs.json exists, we need to read the original index.html to get the full lyrics
+  // For now, let's check if there's a letras directory with original data
+  console.log('Looking for song lyrics data...');
+  const letrasDir = path.join(projectDir, 'letras');
+  if (fs.existsSync(letrasDir)) {
+    const files = fs.readdirSync(letrasDir);
+    songs = files.map(file => {
+      const content = fs.readFileSync(path.join(letrasDir, file), 'utf-8');
+      const lines = content.split('\n');
+      const title = lines[0].trim();
+      const lyrics = lines.slice(1).join('\n').trim();
+      return { title, lyrics };
+    });
+  } else {
+    console.error('No se encontró el directorio letras/ con las canciones');
+    process.exit(1);
+  }
+} else {
+  // Try to read from index.html
+  const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+  const match = indexHtml.match(/<script id="song-data" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!match) {
+    console.error('No se encontró el script#song-data');
+    process.exit(1);
+  }
+  songs = JSON.parse(match[1]);
 }
-
-const songs = JSON.parse(match[1]);
 console.log(`Encontradas ${songs.length} canciones`);
 
 // Create canciones directory
@@ -211,6 +231,12 @@ ${JSON.stringify(jsonLd, null, 2)}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-PSCX16JFQZ');
+</script>
+
+<!-- Vercel Web Analytics -->
+<script type="module">
+  import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.js';
+  inject();
 </script>
 
 <style>${css}</style>
