@@ -1,0 +1,24 @@
+{
+  "name": "letrasdeboca",
+  "version": "1.0.0",
+  "description": "Letras de canciones de Boca Juniors - La 12",
+  "main": "generate-pages.js",
+  "scripts": {
+    "generate": "node generate-pages.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agustinoclaw-art/letrasdeboca.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/agustinoclaw-art/letrasdeboca/issues"
+  },
+  "homepage": "https://github.com/agustinoclaw-art/letrasdeboca#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
